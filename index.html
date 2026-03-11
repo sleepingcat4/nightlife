@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <title>PULSE | Nightlife Network</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #050505; color: #f4f4f4; -webkit-tap-highlight-color: transparent; }
+        .crimson { color: #A51C30; }
+        .bg-crimson { background-color: #A51C30; }
+        .border-crimson { border-color: #A51C30; }
+        /* Prevent zoom on inputs */
+        input, textarea { font-size: 16px !important; }
+    </style>
+</head>
+<body class="font-sans antialiased">
+
+    <div id="onboarding" class="fixed inset-0 z-50 bg-black hidden flex items-center justify-center p-4">
+        <div class="max-w-md w-full border-b-2 border-crimson pb-6">
+            <h2 class="text-3xl font-black uppercase tracking-tighter mb-6">Join the <span class="crimson">Pulse</span></h2>
+            <input id="userName" type="text" placeholder="Username" class="w-full bg-zinc-900 p-4 mb-4 border-b border-zinc-700 focus:border-crimson outline-none">
+            <input id="userEmail" type="email" placeholder="Email" class="w-full bg-zinc-900 p-4 mb-8 border-b border-zinc-700 focus:border-crimson outline-none">
+            <button onclick="saveProfile()" class="w-full bg-white text-black py-4 font-black uppercase tracking-widest active:bg-zinc-300">Get Started</button>
+        </div>
+    </div>
+
+    <main class="max-w-xl mx-auto p-4 mt-4">
+        <header class="mb-8">
+            <h1 class="text-4xl font-black uppercase tracking-tighter">Pulse</h1>
+            <p class="text-zinc-500 uppercase tracking-widest text-[9px] mt-1">Live Nightlife Intel</p>
+        </header>
+
+        <textarea id="postInput" class="w-full bg-transparent text-lg border-none outline-none resize-none placeholder-zinc-700" placeholder="Where's the energy tonight?" rows="2"></textarea>
+        <button onclick="addPost()" class="mt-2 w-full sm:w-auto text-[10px] font-bold uppercase tracking-widest border border-zinc-800 px-8 py-3 active:bg-white active:text-black">Post Update</button>
+
+        <div id="feed" class="mt-12 space-y-10"></div>
+    </main>
+
+    <script>
+        let userData = JSON.parse(localStorage.getItem('pulseUser'));
+
+        window.onload = () => {
+            if (!userData) document.getElementById('onboarding').classList.remove('hidden');
+        };
+
+        function saveProfile() {
+            const name = document.getElementById('userName').value.trim();
+            const email = document.getElementById('userEmail').value.trim();
+            if (!name || !email) return;
+            userData = { name, email };
+            localStorage.setItem('pulseUser', JSON.stringify(userData));
+            document.getElementById('onboarding').classList.add('hidden');
+        }
+
+        function addPost() {
+            const input = document.getElementById('postInput');
+            if (!input.value || !/^[a-zA-Z0-9\s.,!?'"-]+$/.test(input.value)) return;
+            
+            const feed = document.getElementById('feed');
+            const post = document.createElement('div');
+            post.innerHTML = `
+                <div class="text-[9px] font-bold mb-1 opacity-50 uppercase tracking-widest">${userData.name}</div>
+                <p class="text-lg font-light mb-4 leading-snug">${input.value}</p>
+                <div class="comments-list text-[11px] space-y-2 mb-3"></div>
+                <input type="text" placeholder="Add a comment..." class="w-full bg-transparent border-b border-zinc-800 py-3 outline-none focus:border-white text-[12px]" onkeydown="addComment(event)">
+            `;
+            feed.prepend(post);
+            input.value = '';
+        }
+
+        function addComment(e) {
+            if (e.key === 'Enter' && e.target.value.trim() !== "") {
+                const list = e.target.previousElementSibling;
+                list.innerHTML += `<div class="mt-1"><span class="crimson font-bold mr-2">${userData.name}:</span> ${e.target.value}</div>`;
+                e.target.value = '';
+            }
+        }
+    </script>
+</body>
+</html>
